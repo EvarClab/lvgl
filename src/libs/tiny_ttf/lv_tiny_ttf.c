@@ -270,8 +270,9 @@ static uint16_t ttf_get_glyph_pair_kerning_width(const ttf_font_desc_t * dsc, ui
     tiny_ttf_kerning_cache_data_t * data = lv_cache_entry_get_data(kerning_entry);
     LV_ASSERT_NULL(data);
 
+    uint16_t adv_w16 = data->adv_w16;
     lv_cache_release(dsc->glyph_cache, kerning_entry, NULL);
-    return data->adv_w16;
+    return adv_w16;
 }
 
 static bool ttf_get_glyph_dsc_cb(const lv_font_t * font, lv_font_glyph_dsc_t * dsc_out, uint32_t unicode_letter,
@@ -652,11 +653,22 @@ static void tiny_ttf_kerning_cache_free_cb(tiny_ttf_kerning_cache_data_t * node,
 static lv_cache_compare_res_t tiny_ttf_kerning_cache_compare_cb(const tiny_ttf_kerning_cache_data_t * lhs,
                                                                 const tiny_ttf_kerning_cache_data_t * rhs)
 {
+#if 0
     lv_cache_compare_res_t ret = lhs->glyph1_idx - rhs->glyph1_idx;
     if(ret == 0) {
         return lhs->glyph2_idx - rhs->glyph2_idx;
     }
     return ret;
+#else
+    if(lhs->glyph1_idx != rhs->glyph1_idx) {
+        return lhs->glyph1_idx > rhs->glyph1_idx ? 1 : -1;
+    }
+
+    if(lhs->glyph2_idx != rhs->glyph2_idx) {
+        return lhs->glyph2_idx > rhs->glyph2_idx ? 1 : -1;
+    }
+    return 0;
+#endif
 }
 
 static lv_font_t * tiny_ttf_font_create_cb(const lv_font_info_t * info, const void * src)
